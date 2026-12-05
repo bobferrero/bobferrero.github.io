@@ -1,0 +1,1 @@
+docker run --name struts2-app-render -p 10000:10000 -e DB_URL="jdbc:postgresql://dpg-dc3i08ijnfac73aq0mrg-a.oregon-postgres.render.com:5432/tickets_ik7h?sslmode=require" -e DB_USER="tickets_ay9l_user" -e DB_PASSWORD="kQWwNTQ1jzlH0slm82gU6Vnvxp6oO9uI" struts2-app
