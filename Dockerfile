@@ -1,24 +1,24 @@
-# Stage 1: Build the Struts application
-FROM maven:3.9.9-eclipse-temurin-8 AS build
+# Stage 1: Build the Spring Boot application with Gradle
+FROM eclipse-temurin:21-jdk-alpine AS build
 
 WORKDIR /app
 
-COPY . .
+COPY gradlew .
+COPY gradle gradle
+COPY build.gradle settings.gradle ./
+RUN chmod +x gradlew && ./gradlew dependencies --no-daemon
 
-RUN mvn -B -DskipTests clean package
+COPY src ./src
+RUN ./gradlew bootJar -x test --no-daemon
 
 # Stage 2: Run the application
-FROM tomcat:9.0-jdk8-temurin
+FROM eclipse-temurin:21-jre-alpine
 
-# Remove default Tomcat applications
-RUN rm -rf /usr/local/tomcat/webapps/*
+WORKDIR /app
 
-# Deploy the generated WAR as the ROOT application
-COPY --from=build /app/target/*.war \
-    /usr/local/tomcat/webapps/ROOT.war
+COPY --from=build /app/build/libs/*-SNAPSHOT.jar app.jar
 
 ENV PORT=8080
 EXPOSE 8080
 
-# Replace Tomcat's default HTTP connector port with $PORT at startup
-CMD ["sh", "-c", "sed -i \"s/Connector port=\\\"8080\\\"/Connector port=\\\"${PORT:-8080}\\\"/\" \"$CATALINA_HOME/conf/server.xml\" && exec catalina.sh run"]
+ENTRYPOINT ["sh", "-c", "exec java -XX:+UseContainerSupport -Dserver.port=${PORT:-8080} -jar /app/app.jar"]
