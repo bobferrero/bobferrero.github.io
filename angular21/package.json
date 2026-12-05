@@ -32,7 +32,7 @@
     "@angular-devkit/core": "^21.2.31",
     "@angular-devkit/schematics": "^21.2.31",
     "@angular/build": "^21.2.31",
-    "@angular/cli": "^21.2.31",
+    "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^21.2.0",
     "@nx/angular": "24.1.0",
     "@nx/workspace": "24.1.0",
